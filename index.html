@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090b">
+<title>Imagine Lab - Retro NFC</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#09090b;color:white;font-family:Arial,sans-serif}
+body{display:flex;flex-direction:column}
+header{text-align:center;padding:12px;color:#aaa;font-size:12px;letter-spacing:3px}
+#status{text-align:center;padding:8px;color:#aaa;font-size:12px}
+#game{width:100%;height:calc(100dvh - 65px);flex:1}
+#error{display:none;text-align:center;padding:20px;color:#ff9999}
+</style>
+</head>
+<body>
+
+<header>IMAGINE LAB · RETRO NFC</header>
+<div id="status">Preparando juego...</div>
+<div id="game"></div>
+<div id="error"></div>
+
+<script>
+const games = {
+  demo: {
+    name: "N64 Homebrew Demo",
+    file: "demo-homebrew.z64",
+    id: 64001
+  }
+};
+
+const params = new URLSearchParams(location.search);
+const game = games[params.get("game") || "demo"];
+
+const status = document.getElementById("status");
+const error = document.getElementById("error");
+
+if (!game) {
+  status.textContent = "Juego no encontrado";
+} else {
+  status.textContent = "Cargando " + game.name + "...";
+
+  window.EJS_player = "#game";
+  window.EJS_core = "n64";
+  window.EJS_gameUrl = "./roms/" + game.file;
+  window.EJS_gameName = game.name;
+  window.EJS_gameID = game.id;
+  window.EJS_pathtodata =
+    "https://cdn.emulatorjs.org/stable/data/";
+  window.EJS_startOnLoaded = true;
+  window.EJS_language = "es-ES";
+
+  const loader = document.createElement("script");
+  loader.src = window.EJS_pathtodata + "loader.js";
+
+  loader.onerror = () => {
+    status.textContent = "Error al cargar el emulador";
+    error.style.display = "block";
+    error.textContent = "Comprueba tu conexión a internet.";
+  };
+
+  document.body.appendChild(loader);
+}
+</script>
+
+</body>
+</html>
